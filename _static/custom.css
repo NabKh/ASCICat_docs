@@ -1,0 +1,54 @@
+/* ASCICat documentation — polish on top of the Furo theme */
+
+/* Center the landing logo with breathing room */
+.landing-logo {
+  display: block;
+  margin: 1.5rem auto 0.5rem auto;
+}
+
+/* Nicer entry-point cards: subtle lift + branded top accent */
+.sd-card {
+  border: 1px solid var(--color-background-border);
+  border-radius: 10px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+.sd-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(57, 73, 171, 0.16);
+  border-color: var(--color-brand-primary);
+}
+.sd-card .sd-card-title {
+  font-weight: 600;
+  color: var(--color-brand-content);
+}
+.sd-card .octicon,
+.sd-card svg {
+  margin-right: 0.4em;
+}
+
+/* Tables: lighter, scientific look */
+table.docutils {
+  border-collapse: collapse;
+  width: 100%;
+}
+table.docutils th {
+  background: var(--color-admonition-background);
+  font-weight: 600;
+}
+table.docutils th,
+table.docutils td {
+  border: 1px solid var(--color-background-border);
+  padding: 0.45em 0.7em;
+}
+
+/* Inline code a touch more legible */
+code.literal {
+  background: var(--color-admonition-background);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+
+/* Comfortable reading measure on wide screens */
+.content {
+  max-width: 56rem;
+}
