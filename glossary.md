@@ -39,7 +39,7 @@ $U_L$
 ## Stability descriptors
 
 $\gamma$
-:   Surface energy (J/m$^2$). Thermodynamic cost of creating a unit area of surface. Lower values indicate more stable surfaces.
+:   Surface energy (J/m$^2$). Thermodynamic cost of creating a unit area of surface. A lower value means a more stable facet; it does not describe dissolution under operation.
 
 $\Delta G_{\text{pbx}}$
 :   Pourbaix decomposition energy (eV/atom). The driving force for a material to decompose into the most stable phases at a given pH and potential. Zero or negative means thermodynamically stable.
@@ -90,9 +90,6 @@ Sabatier volcano
 
 DFT
 :   Density Functional Theory. Quantum mechanical method for computing electronic structure of materials.
-
-BEEF-vdW
-:   Bayesian Error Estimation Functional with van der Waals corrections. Exchange-correlation functional that provides an ensemble of energies for uncertainty quantification.
 
 RPBE
 :   Revised Perdew-Burke-Ernzerhof GGA functional. The functional of the HER data of case studies CS1 and CS2 and of the OCx24 data of CS3.

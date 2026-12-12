@@ -33,7 +33,7 @@ A volcano apex taken from a different energy convention (ΔE versus ΔG, another
 | Reaction | Activity descriptor(s) in the built-in config | Apex and width | Source of the values |
 |---|---|---|---|
 | OER (acid, alkaline) | $\Delta G_O - \Delta G_{OH}$, combined with $\eta_{\text{theo}}$ by `geometric_mean` | $x^* = 1.6$ eV, $\sigma = 0.4$ eV; $\eta_{\text{theo}}$ on $[0.37, 1.0]$ V | apex and 0.37 V floor from the scaling relation of Man et al. (2011); widths are design choices |
-| ORR | $\Delta G_{OH}$ | $x^* = 0.92$ eV, $\sigma = 0.20$ eV | apex about 0.1 eV weaker binding than Pt(111) (Nørskov et al. 2004; Stamenkovic et al. 2007; Greeley et al. 2009); width a design choice |
+| ORR | $\Delta G_{OH}$ | $x^* = 0.92$ eV, $\sigma = 0.20$ eV | apex about 0.1 eV weaker OH binding than Pt(111) (Nørskov et al. 2004; Stamenkovic et al. 2007); width a design choice |
 | CO2RR, CO | $\Delta G_{\text{CO}}$ | $-0.4$ eV, 0.3 eV | approximate starting values (design choices) |
 | CO2RR, HCOOH | $\Delta G_{\text{OCHO}}$ | $-0.4$ eV, 0.2 eV | approximate starting values (design choices) |
 | CO2RR, CH4 | $\Delta G_{\text{CHO}}$ and $\Delta G_{\text{CO}}$, `geometric_mean` (0.6, 0.4) | $-0.48$ / $-0.6$ eV; 0.15 / 0.3 eV | approximate starting values (design choices) |

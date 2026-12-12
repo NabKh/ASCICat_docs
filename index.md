@@ -106,7 +106,7 @@ ASCICat ships a default configuration for five reactions across ten pathways, so
 | HER   | acid, alkaline       | $\Delta G_{\mathrm{H}}$                         | Nørskov 2004; Nørskov 2005 |
 | OER   | acid, alkaline       | $\Delta G_{\mathrm{O}}-\Delta G_{\mathrm{OH}}$ and $\eta_{\mathrm{theo}}$ | Rossmeisl 2005; Man 2011 |
 | ORR   | single               | $\Delta G_{\mathrm{OH}}$                        | Nørskov 2004; Stamenkovic 2007; Hansen 2008 |
-| CO₂RR | CO, HCOOH, CH₄, C₂   | $\Delta G_{\mathrm{CO}}$ (CO), $\Delta G_{\mathrm{OCHO}}$ (HCOOH), $\Delta G_{\mathrm{CHO}}$ and $\Delta G_{\mathrm{CO}}$ (CH₄), $\Delta E_{\mathrm{CO}}$ and step density (C₂) | Peterson 2010; Peterson 2012; Hansen 2013; Nitopi 2019 |
+| CO₂RR | CO, HCOOH, CH₄, C₂   | $\Delta G_{\mathrm{CO}}$ (CO), $\Delta G_{\mathrm{OCHO}}$ (HCOOH), $\Delta G_{\mathrm{CHO}}$ and $\Delta G_{\mathrm{CO}}$ (CH₄), $\Delta E_{\mathrm{CO}}$ and step density (C₂) | design choices (see [Activity descriptors](concepts/activity.md)); $U_{eq}$ from Nitopi 2019 |
 | NRR   | single               | $\lvert U_{\mathrm{L}}-U_{\mathrm{eq}}\rvert$   | Skúlason 2012 |
 
 :::{note} The descriptor is your choice, not a fixed quantity
