@@ -1,19 +1,14 @@
 # DFT reference corrections
 
-ASCICat scores the descriptor values it is handed. If those values carry the
-familiar DFT reference errors, the ranking inherits them. The most consequential
-case is the activity pillar: GGA functionals overbind the gas-phase O$_2$
-molecule by roughly 0.4 eV, which shifts the apex of an oxygen-reaction volcano
-and can reverse the relative order of candidates. Correcting the references
-*before* scoring is therefore not optional bookkeeping — it changes the ranking.
-
-The `corrections` module collects the standard, convention-level corrections so
-they are applied once, consistently, and traceably. Nothing in it is fitted or
-guessed: the potential term is the exact computational-hydrogen-electrode (CHE)
-shift, the free-energy assembly is the definitional $G = E + \mathrm{ZPE} - TS$,
-and the oxygen reference uses the *experimental* formation free energy of water.
-Functional- and species-specific ZPE and $TS$ values are supplied by you,
-because their correct values depend on the calculation.
+ASCICat scores the descriptor values it is given, so any reference error in
+them carries into the ranking. The `corrections` module provides the standard
+conversions so they are applied once and consistently, before scoring: the
+free-energy assembly $G = E + \mathrm{ZPE} - TS$, the potential term of the
+computational hydrogen electrode (Nørskov et al. 2004), and an oxygen
+reference built from water and hydrogen with the experimental formation free
+energy of water, which avoids the poor GGA description of the O$_2$ molecule.
+The ZPE and $TS$ values depend on your functional and intermediates and are
+supplied by you.
 
 ## Free energy under the CHE
 
@@ -28,6 +23,10 @@ from ascicat import che_free_energy
 dG = che_free_energy(-0.50, zpe=0.04, ts=0.20, n_electrons=2, potential_V=0.0)
 ```
 
+`n_electrons` counts electrons released by the step as written: positive for
+a step written as an oxidation (OER), negative for a step written as a
+reduction (HER, ORR, CO$_2$RR, NRR), so that $-neU$ has the right sign.
+
 The potential $U$ is on the RHE scale, where the pH dependence cancels. The
 function is vectorised: pass a NumPy array of `delta_e` to correct a whole
 column at once before placing it in the scoring DataFrame.
@@ -35,7 +34,7 @@ column at once before placing it in the scoring DataFrame.
 ## Oxygen referenced to water
 
 Rather than use the poorly described O$_2$ molecule, reference oxygen through
-water and hydrogen — both well described by GGA — plus the experimental water
+water and hydrogen, plus the experimental water
 formation free energy:
 
 $$

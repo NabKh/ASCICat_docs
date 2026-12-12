@@ -12,7 +12,7 @@ sd_hide_title: true
 </p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/version-1.1.0-3949ab" alt="version">
+<img src="https://img.shields.io/badge/version-1.0.0-3949ab" alt="version">
 <img src="https://img.shields.io/badge/python-3.10%20|%203.11%20|%203.12%20|%203.13-blue" alt="python">
 <img src="https://img.shields.io/badge/license-MIT-green" alt="license">
 <a href="https://github.com/NabKh/ASCICat"><img src="https://img.shields.io/badge/GitHub-NabKh%2FASCICat-181717?logo=github" alt="github"></a>
@@ -123,7 +123,7 @@ The column above lists what each reaction *defaults* to: adsorption energies map
   title   = {{ASCICat: Activity-Stability-Cost Integrated Catalyst Discovery}},
   year    = {2026},
   url     = {https://github.com/NabKh/ASCICat},
-  version = {1.1.0}
+  version = {1.0.0}
 }
 ```
 

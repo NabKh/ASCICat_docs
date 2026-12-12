@@ -1,6 +1,6 @@
 # Cost and supply-chain risk
 
-The cost pillar in ASCICat goes beyond raw element price. Practical catalyst deployment depends on material cost, supply-chain concentration, and geopolitical risk. ASCICat bundles three data layers (prices, supply shares, and critical-mineral flags), aggregates them from elements to materials, and provides scoring functions for each.
+ASCICat bundles three per-element data layers (prices, country production shares and critical-mineral flags), aggregates them from elements to materials, and provides scoring functions for each.
 
 ## Material price
 
@@ -8,15 +8,15 @@ Element prices are bundled as `ascicat/prices/element_prices_2026.yaml`, coverin
 
 Representative values:
 
-| Element | Price ($/kg) | Context |
-|---------|-------------|---------|
-| Fe | 0.5 | Earth-abundant base metal (indicative value) |
-| Cu | 9.5 | Industrial workhorse |
-| Ni | 17 | Battery/electrolyser cathode |
-| Co | 33 | Supply-constrained, DRC-dominated |
-| Ag | 891 | Precious metal |
-| Pt | 30,540 | PGM, dominant HER/ORR catalyst |
-| Ir | 154,320 | PGM, OER bottleneck |
+| Element | Price ($/kg) |
+|---------|-------------|
+| Fe | 0.5 (indicative value) |
+| Cu | 9.5 |
+| Ni | 17 |
+| Co | 33 |
+| Ag | 891 |
+| Pt | 30,540 |
+| Ir | 154,320 |
 
 The spread of more than five orders of magnitude (Fe at $0.5 to Ir at about $154k) motivates log-normalisation:
 

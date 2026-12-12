@@ -6,5 +6,5 @@ sphinx-design>=0.5
 sphinx-copybutton>=0.5
 # The package itself, so autodoc can import ascicat for the API reference.
 # ascicat is not yet on PyPI, so it is installed from the source repository.
-# Pin to the release tag (e.g. @v1.1.0) once it exists.
+# Pin to the release tag (e.g. @v1.0.0) once it exists.
 ascicat @ git+https://github.com/NabKh/ASCICat.git@master

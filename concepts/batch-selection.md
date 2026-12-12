@@ -1,8 +1,6 @@
 # Batch selection
 
-Ranking answers *which candidate is best*. Closed-loop discovery asks a different question: *which candidates should the next synthesis round actually contain?* Taking the top $n$ rows of a ranking is rarely the right answer, because the top of a ranking is usually crowded with near-duplicates — small compositional or facet variants of one motif. Synthesising ten variants of the same material spends an autonomous laboratory's limited cycles to learn almost nothing.
-
-`select_batch` returns a batch that is simultaneously high-scoring and *diverse*, so each experiment in the round is informative.
+The top rows of a ranking often contain several facets or compositional variants of one material. For a round of synthesis or measurement, `select_batch` returns candidates that are both high-scoring and spread out in a chosen feature space.
 
 ## Method
 
