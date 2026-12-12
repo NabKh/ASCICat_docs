@@ -9,7 +9,7 @@ the project, how to run the test suite, and how to file a patch.
 
 ## Code of Conduct
 
-This project follows the [Contributor Covenant 2.1](https://github.com/NabKh/ASCICat/blob/main/CODE_OF_CONDUCT.md).
+This project follows the [Contributor Covenant 2.1](https://github.com/NabKh/ASCICat/blob/master/CODE_OF_CONDUCT.md).
 By participating you agree to abide by its terms.
 
 ## Quick development setup
@@ -24,22 +24,24 @@ pytest -ra
 
 Python 3.10 or later required. Runtime dependencies are `numpy`, `pandas`,
 `scipy`, `pyyaml`, `matplotlib`. Optional extras: `gui` (PyQt5 desktop GUI +
-plotly), `notebooks` (Jupyter + plotly).
+matplotlib), `notebooks` (Jupyter + matplotlib + plotly), `dev` (pytest,
+pytest-cov, hypothesis, ruff, mypy), `prices-live` (requests).
 
 ## What kinds of contributions fit the project
 
 Especially welcome:
 
 - **New descriptor scoring functions** that are grounded in the
-  electrocatalysis literature (with a DOI to a peer-reviewed paper).
+  electrocatalysis literature (cite the source, with a DOI where one exists).
   Add them to `ascicat/scoring_registry.py` and unit-test in
   `tests/test_scoring_registry.py`.
 - **New built-in reaction defaults** for reactions not yet covered
   (e.g. CER, methanol oxidation, formate oxidation). Add a module
   under `ascicat/reactions/`, register it in
   `ascicat/reactions/__init__.py::_REGISTRY`, and provide a
-  test in `tests/test_reactions/`. Every numeric default must cite a
-  DOI in its `references=` list.
+  test in `tests/test_reactions/`. Every numeric default must either cite
+  its source in the descriptor's `references=` list or be labelled a design
+  choice in its `description`.
 - **Refreshed price / supply-share / critical-minerals YAMLs**.
 - **Bug reports** with a minimal reproducer (input dataframe + config +
   observed vs expected output).
@@ -81,10 +83,11 @@ stable so other tests don't drift.
 - **Types**: type hints encouraged; mypy strict-mode is on the wishlist
   but not enforced yet.
 - **Docstrings**: NumPy style. For every new descriptor /
-  reaction-default, the docstring **must** cite the DOI(s) of the
-  paper(s) the parameter values are taken from.
+  reaction-default, the docstring **must** cite the source(s) the
+  parameter values are taken from, or state that a value is a design choice.
 - **Comments**: only when the *why* is non-obvious. A reader should
-  not have to guess why sigma is 0.15 eV: name the paper.
+  not have to guess why sigma is 0.15 eV: name the paper, or the reason
+  for the design choice.
 - **No demo / placeholder code** in the main package. If something is genuinely
   pending, raise `NotImplementedError` and add a `TODO(<github-issue>)`
   comment with a link to the tracking issue.
@@ -93,7 +96,7 @@ stable so other tests don't drift.
 
 1. Open an issue first for non-trivial changes (>50 LoC). A 5-line
    problem description saves both of us an afternoon.
-2. Branch from `main`, write your patch, add or update tests.
+2. Branch from `master`, write your patch, add or update tests.
 3. Run `pytest -ra` and `ruff check ascicat tests`.
 4. Open a PR with a description that explains *what* and *why*. Link
    the issue.
@@ -102,4 +105,4 @@ stable so other tests don't drift.
 ## Licence on contributions
 
 By contributing you agree your contribution is licensed under the
-project's MIT licence: see [LICENSE](https://github.com/NabKh/ASCICat/blob/main/LICENSE).
+project's MIT licence: see [LICENSE](https://github.com/NabKh/ASCICat/blob/master/LICENSE).
