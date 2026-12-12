@@ -6,8 +6,8 @@ from __future__ import annotations
 project = "ASCICat"
 copyright = "2026, Nabil Khossossi"
 author = "Nabil Khossossi"
-release = "1.0.0"
-version = "1.0.0"
+release = "1.1.0"
+version = "1.1.0"
 
 # -- General configuration ---------------------------------------------------
 extensions = [

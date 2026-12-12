@@ -2,7 +2,7 @@
 
 Each scoring function takes a NumPy array of raw descriptor values and a
 parameter dict, and returns scores in $[0, 1]$. The
-{py:class}`~ascicat.scoring_registry.ScoringRegistry` resolves a function from
+{py:data}`~ascicat.scoring_registry.ScoringRegistry` resolves a function from
 the string name used in a config (e.g. `scoring: volcano_linear`). Functions
 fall into four families:
 
@@ -11,19 +11,27 @@ fall into four families:
 | Volcano (Sabatier) | `volcano_linear`, `volcano_gaussian`, `volcano_log` | peak at an optimum |
 | Monotone | `lower_is_better_linear`, `lower_is_better_log`, `higher_is_better_linear`, `higher_is_better_log`, `inverse_linear` | rises or falls |
 | Threshold | `pourbaix_step`, `sigmoid`, `binned` | soft or stepped cut-off |
-| Guard | `binary_guard` | hard 0/1 gate |
-
-```{eval-rst}
-.. autosummary::
-
-   ascicat.scoring_registry.ScoringRegistry
-```
+| Guard | `binary_guard` | pass/fail with configurable `passes_score` / `fails_score` (hard 0/1 by default) |
 
 ## ScoringRegistry
 
+`ScoringRegistry` is a module-level registry (an instance of the internal
+class below) that maps the 12 scorer names to their functions.
+
 ```{eval-rst}
-.. autoclass:: ascicat.scoring_registry.ScoringRegistry
-   :members:
+.. py:data:: ascicat.scoring_registry.ScoringRegistry
+   :type: ascicat.scoring_registry._Registry
+
+   Module-level registry of scoring functions, also importable as
+   ``from ascicat import ScoringRegistry``. Use
+   ``ScoringRegistry.get("volcano_linear")`` to fetch a scorer,
+   ``ScoringRegistry.names()`` to list them, and the
+   ``@ScoringRegistry.register("name")`` decorator to add one.
+
+.. autoclass:: ascicat.scoring_registry._Registry
+   :members: register, get, names
+   :undoc-members:
+   :no-show-inheritance:
 ```
 
 ## Volcano functions

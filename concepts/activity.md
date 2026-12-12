@@ -18,19 +18,20 @@ This is the quantity directly available from any DFT slab calculation. The Sabat
 
 ```yaml
 activity:
+  name: activity
   descriptors:
     - name: DFT_ads_E
       scoring: volcano_linear
       params:
-        x_star: -0.27   # Sabatier apex for Delta E convention (BEEF-vdW)
-        sigma: 0.15      # eV
+        x_star: -0.27   # apex on the Delta E_H scale (RPBE data of CS1)
+        sigma: 0.15     # eV, design choice
 ```
 
 :::{warning} ΔE vs ΔG: the apex shifts
 The Sabatier apex depends on the energy convention:
 
-- $\Delta E_H$: electronic energy only. Apex at $x^* \approx -0.27$ eV (BEEF-vdW, Oguz et al. 2025).
-- $\Delta G_H$: free-energy-corrected (see below). Apex at $x^* \approx 0.0$ eV (Norskov et al. 2005).
+- $\Delta G_H$: free-energy-corrected (see below). Apex at $x^* \approx 0.0$ eV (Nørskov et al. 2005).
+- $\Delta E_H$: electronic energy only. With the standard correction $\Delta G_H \approx \Delta E_H + 0.24$ eV (Nørskov et al. 2005), $\Delta G_H = 0$ corresponds to $\Delta E_H \approx -0.24$ eV. Case study CS1 uses $x^* = -0.27$ eV on $\Delta E_H$ (VASP RPBE data of Oguz et al. 2025), i.e. $\Delta G_H \approx -0.03$ eV, as adopted by Tran and Ulissi (2018) and Oguz et al. (2025).
 
 Always match `x_star` in your config to the convention used in your dataset. Using the wrong apex will systematically misrank candidates.
 :::
@@ -43,42 +44,48 @@ $$
 \Delta G_H = \Delta E_H + \Delta E_{\text{ZPE}} - T\Delta S_H
 $$
 
-For hydrogen on transition metal surfaces, $\Delta E_{\text{ZPE}} \approx +0.04$ eV (dominated by frustrated H-surface vibrations) and $T\Delta S_H \approx -0.20$ eV at 298 K (loss of gas-phase translational entropy of $\frac{1}{2}$H$_2$). These corrections shift the Sabatier optimum from $\Delta E_H \approx -0.27$ eV to $\Delta G_H \approx 0$ eV.
+For hydrogen on transition metal surfaces, $\Delta E_{\text{ZPE}} \approx +0.04$ eV and $T\Delta S_H \approx -0.20$ eV at 298 K (loss of the gas-phase entropy of $\frac{1}{2}$H$_2$), so $\Delta G_H \approx \Delta E_H + 0.24$ eV (Nørskov et al. 2005). The thermoneutral optimum $\Delta G_H = 0$ therefore sits at $\Delta E_H \approx -0.24$ eV.
 
-The computational hydrogen electrode (CHE) framework (Norskov et al. 2004) uses $\Delta G_H$ as the universal HER activity descriptor. A catalyst with $\Delta G_H = 0$ eV (thermoneutral) sits at the volcano apex.
+The computational hydrogen electrode (CHE) framework (Nørskov et al. 2004) uses $\Delta G_H$ as the universal HER activity descriptor. A catalyst with $\Delta G_H = 0$ eV (thermoneutral) sits at the volcano apex.
 
 **Scoring**: `volcano_linear` or `volcano_gaussian`.
 
 ```yaml
 activity:
+  name: activity
   descriptors:
     - name: dG_H
-      scoring: volcano_gaussian
+      scoring: volcano_linear
       params:
         x_star: 0.0    # thermoneutral Sabatier apex
-        sigma: 0.15     # eV, per Norskov 2005
+        sigma: 0.15    # eV, design choice (half-width of the HER window of Oguz et al. 2025)
 ```
 
-This is the descriptor used in the built-in HER config.
+This is the descriptor used in the built-in HER config (`volcano_linear`, $x^* = 0$, $\sigma = 0.15$ eV).
 
 ### Multi-step free energies (OER, ORR, CO2RR)
 
-For multi-electron reactions, the activity descriptor is derived from the free energies of multiple adsorbed intermediates. The universal scaling relations (Man et al. 2011, Rossmeisl et al. 2007) reduce these to one or two independent variables.
+For multi-electron reactions, the activity descriptor is derived from the free energies of multiple adsorbed intermediates. The universal scaling relations (Rossmeisl et al. 2005, Man et al. 2011) reduce these to one or two independent variables.
 
-**OER**: The descriptor is $\Delta G_O - \Delta G_{OH}$ with $x^* = 1.6$ eV and $\sigma = 0.4$ eV. This reflects the universal scaling between OER intermediates: $\Delta G_{OOH} = \Delta G_{OH} + 3.2 \pm 0.2$ eV, which imposes a minimum theoretical overpotential of ~0.37 V.
+**OER**: The volcano descriptor is $\Delta G_O - \Delta G_{OH}$ with $x^* = 1.6$ eV and $\sigma = 0.4$ eV, combined with the theoretical overpotential $\eta_{\text{theo}}$ (below) by `geometric_mean` (weights 0.5/0.5) in both OER configs. The universal scaling between OER intermediates, $\Delta G_{OOH} \approx \Delta G_{OH} + 3.2$ eV, imposes a minimum theoretical overpotential of about 0.37 V (Man et al. 2011).
 
-**ORR**: The descriptor is $\Delta G_{OH}$ with $x^* = 0.92$ eV and $\sigma = 0.20$ eV. Pt(111) sits at $\Delta G_{OH} \approx 0.82$ eV, i.e. ~0.10 eV too strong (Stamenkovic et al. 2007). Pt-Ni and Pt-Co alloys shift toward the apex.
+**ORR**: The descriptor is $\Delta G_{OH}$ with $x^* = 0.92$ eV and $\sigma = 0.20$ eV (design choice). Pt(111) sits at $\Delta G_{OH} \approx 0.82$ eV and binds OH about 0.1 eV too strongly (Nørskov et al. 2004; Stamenkovic et al. 2007), so the apex is placed at the slightly weaker-binding value. Pt-Ni and Pt-Co alloys shift toward the apex.
 
-**CO2RR**: Each product pathway has a distinct Sabatier optimum, determined by the rate-limiting elementary step:
+**CO2RR**: Each product pathway has its own built-in config. All apexes and widths below are approximate starting values (design choices) guided by the trends in the cited work, not values taken from a table in those papers; match them to the energy convention of your data and check them with the sensitivity tools:
 
-| Pathway | Rate-limiting step | Descriptor | $x^*$ (eV) | $\sigma$ (eV) | Reference |
-|---------|-------------------|-----------|------------|--------------|-----------|
-| CO (2e$^-$) | CO desorption | $\Delta G_{\text{CO}}$ | $-0.60$ | 0.30 | Peterson and Norskov 2012 |
-| CH4 (8e$^-$) | CHO* formation | $\Delta G_{\text{CHO}}$ | $-0.48$ | 0.15 | Peterson and Norskov 2012 |
-| C2H4 (12e$^-$) | C-C coupling | $\Delta E_{\text{CO}}$ | $+0.65$ | 0.25 | Peterson and Norskov 2012, Nitopi et al. 2019 |
+| Pathway | Activity descriptor(s) | Scoring | $x^*$ (eV) | $\sigma$ (eV) | Aggregation | References |
+|---------|------------------------|---------|------------|----------------|-------------|------------|
+| CO (2e$^-$) | $\Delta G_{\text{CO}}$ | `volcano_linear` | $-0.4$ | 0.3 | single | Peterson and Nørskov 2012; Hansen et al. 2013 |
+| HCOOH (2e$^-$) | $\Delta G_{\text{OCHO}}$ | `volcano_linear` | $-0.4$ | 0.2 | single | Hansen et al. 2013; Peterson and Nørskov 2012 |
+| CH4 (8e$^-$) | $\Delta G_{\text{CHO}}$; $\Delta G_{\text{CO}}$ | `volcano_linear` both | $-0.48$; $-0.6$ | 0.15; 0.3 | `geometric_mean` (0.6, 0.4) | Peterson et al. 2010; Peterson and Nørskov 2012 |
+| C2 (12e$^-$) | $\Delta E_{\text{CO}}$; step density | `volcano_linear`; `higher_is_better_linear` on $[0, 0.5]$ | $-0.6$ | 0.25 | `geometric_mean` (0.6, 0.4) | Peterson and Nørskov 2012; Nitopi et al. 2019 |
+
+The CO-product apex lies on the weaker-binding side of the CH4/C2 CO-binding optimum, because deeper reduction needs CO to stay bound.
+
+Case study CS3 does not use these built-ins. It scores the electronic adsorption energy $\Delta E$ of \*CO, \*CHO and \*COCOH from OCx24 (VASP, RPBE) with its own apexes: $-0.67$ eV for \*CO (the CO-evolution optimum of Liu et al. 2017, as used by Tran and Ulissi 2018), and $-0.22$ eV for \*CHO and $-0.42$ eV for \*COCOH (the median over the facets of fcc Cu, mp-30, in OCx24, a design rule), all with $\sigma = 0.15$ eV. See [Case studies](../case-studies.md).
 
 :::{note} CO2RR selectivity
-The principal selectivity branch at low overpotential is CO vs HCOOH: catalysts that bind COOH* preferentially produce CO; those that bind OCHO* preferentially produce HCOOH (Hansen et al. 2013). Users with both columns can add a `binary_guard` on the binding energy difference as a selectivity filter.
+The principal selectivity branch at low overpotential is CO vs HCOOH: catalysts that bind \*COOH (through carbon) preferentially produce CO; those that bind \*OCHO (through oxygen) preferentially produce HCOOH (Hansen et al. 2013; Feaster et al. 2017). Users with both columns can score the difference with `selectivity_descriptor` (below) or add a `binary_guard` on it as a selectivity filter.
 :::
 
 ### Theoretical overpotential ($\eta_{\text{theo}}$)
@@ -95,7 +102,7 @@ For OER, the scaling-relation floor is $\eta_{\text{theo}} \geq 0.37$ V (Man et 
 
 **Scoring**: `lower_is_better_linear` on $[0.37, 1.0]$ V (OER) or dataset-appropriate range.
 
-The built-in OER acid config combines the volcano descriptor and $\eta_{\text{theo}}$ via `geometric_mean`, so a candidate must score well on both.
+The built-in OER acid and alkaline configs combine the volcano descriptor and $\eta_{\text{theo}}$ via `geometric_mean`, so a candidate must score well on both.
 
 ### Limiting potential ($U_L$)
 
@@ -105,17 +112,17 @@ $$
 U_L = -\frac{\max_i(\Delta G_i)}{e}
 $$
 
-For **NRR**, the built-in config scores activity via $|U_L - U_{eq}|$ where $U_{eq} = +0.092$ V vs RHE (N$_2$ + 6H$^+$ + 6e$^-$ $\to$ 2NH$_3$). This is scored with `lower_is_better_linear` on $[0.0, 1.5]$ V: a catalyst with $U_L$ close to $U_{eq}$ requires the least overpotential. The config also includes an HER-suppression guard ($\Delta G_H - \Delta G_{N_2H} \geq 0$), because any practical NRR catalyst must suppress the competing hydrogen evolution.
+For **NRR**, the built-in config scores activity via $|U_L - U_{eq}|$ where $U_{eq} = +0.092$ V vs RHE (N$_2$ + 6H$^+$ + 6e$^-$ $\to$ 2NH$_3$), read from a column `abs_U_L_minus_U_eq`. This is scored with `lower_is_better_linear` on $[0.0, 1.5]$ V: a catalyst with $U_L$ close to $U_{eq}$ requires the least overpotential. The activity pillar also carries a soft HER-suppression guard on `dG_H_minus_dG_N2H` (passes when $\Delta G_H - \Delta G_{N_2H} \geq 0$; a failing row keeps 0.2 of its activity score), because any practical NRR catalyst must suppress the competing hydrogen evolution (Skúlason et al. 2012; Suryanto et al. 2019).
 
 ### d-band centre ($\varepsilon_d$)
 
-The first moment of the projected d-band density of states relative to the Fermi level (Hammer and Norskov 1995). Correlates with adsorption strength across transition metals: higher (less negative) $\varepsilon_d$ means stronger binding.
+The first moment of the projected d-band density of states relative to the Fermi level (Hammer and Nørskov 1995). Correlates with adsorption strength across transition metals: higher (less negative) $\varepsilon_d$ means stronger binding.
 
 **Scoring**: `volcano_gaussian` or `volcano_linear` when a Sabatier optimum for $\varepsilon_d$ is known for the specific reaction and surface.
 
 ### Generalised coordination number (GCN)
 
-The GCN accounts for the local geometric environment of the active site by weighting each neighbour's conventional coordination (Calle-Vallejo et al. *Science* 2015). For HER on Pt, GCN $\approx$ 7.5 gives optimal $\Delta G_H$.
+The GCN accounts for the local geometric environment of the active site by weighting each neighbour's conventional coordination (Calle-Vallejo et al. *Science* 2015). Its optimum depends on the reaction, the metal and the site.
 
 **Scoring**: `volcano_gaussian` with the reaction-specific GCN optimum.
 
@@ -131,6 +138,7 @@ Spans orders of magnitude: ~$10^{-3}$ A/cm$^2$ for Pt in HER down to ~$10^{-12}$
 
 ```yaml
 activity:
+  name: activity
   descriptors:
     - name: j0_A_cm2
       scoring: higher_is_better_log
@@ -187,10 +195,13 @@ For multi-product reactions the most active catalyst is not useful if it makes t
 The theoretical route scores a *selectivity margin* — the energetic preference for the target branch over a competitor (for CO$_2$RR, COOH\* binding favours CO while OCHO\* favours HCOOH, Hansen et al. 2013). `selectivity_margin` computes the margin column; `selectivity_descriptor` scores it with a logistic soft threshold so a positive margin scores toward 1 without a hard cliff at the DFT-uncertain zero crossing:
 
 ```python
+import pandas as pd
 from ascicat import selectivity_margin, selectivity_descriptor
 
+df = pd.DataFrame({"dG_OCHO": [-0.2, 0.3], "dG_COOH": [0.1, -0.1]})   # illustrative values, eV
 df = selectivity_margin(df, target_col="dG_OCHO", competitor_col="dG_COOH")
-d = selectivity_descriptor(midpoint=0.0, width=0.2)   # scores 'selectivity_margin'
+# selectivity_margin = dG_COOH - dG_OCHO; positive favours the target (HCOOH)
+d = selectivity_descriptor(midpoint=0.0, width=0.2)   # scores 'selectivity_margin' with a sigmoid
 ```
 
 The experimental route scores measured Faradaic efficiency for the target product directly:
@@ -209,9 +220,10 @@ When both theoretical and experimental data are available, ASCICat can combine t
 
 ```yaml
 activity:
+  name: activity
   descriptors:
     - name: dG_H
-      scoring: volcano_gaussian
+      scoring: volcano_linear
       params: {x_star: 0.0, sigma: 0.15}
     - name: j0_exp
       scoring: higher_is_better_log
@@ -226,13 +238,13 @@ The `geometric_mean` aggregator ensures that a catalyst must perform well on bot
 
 | Descriptor | Type | Scoring | Typical $x^*$ or range | Key reference |
 |-----------|------|---------|----------------------|--------------|
-| $\Delta E_H$ (electronic) | Theoretical | `volcano_linear` | $x^* = -0.27$ eV (BEEF-vdW) | Greeley et al. 2006 |
-| $\Delta G_H$ (free energy) | Theoretical | `volcano_gaussian` | $x^* = 0.0$ eV | Norskov et al. 2005 |
+| $\Delta E_H$ (electronic) | Theoretical | `volcano_linear` | $x^* = -0.27$ eV (RPBE data, CS1) | Nørskov et al. 2005; Tran and Ulissi 2018; Oguz et al. 2025 |
+| $\Delta G_H$ (free energy) | Theoretical | `volcano_linear` | $x^* = 0.0$ eV | Nørskov et al. 2005 |
 | $\Delta G_O - \Delta G_{OH}$ | Theoretical | `volcano_linear` | $x^* = 1.6$ eV, $\sigma = 0.4$ | Man et al. 2011 |
-| $\Delta G_{OH}$ (ORR) | Theoretical | `volcano_linear` | $x^* = 0.92$ eV | Norskov et al. 2004 |
+| $\Delta G_{OH}$ (ORR) | Theoretical | `volcano_linear` | $x^* = 0.92$ eV | Nørskov et al. 2004 |
 | $\eta_{\text{theo}}$ | Theoretical | `lower_is_better_linear` | $[0.37, 1.0]$ V (OER) | Man et al. 2011 |
-| $\lvert U_L - U_{eq}\rvert$ (NRR) | Theoretical | `lower_is_better_linear` | $[0.0, 1.5]$ V | Skulason et al. 2012 |
-| $\varepsilon_d$ | Theoretical | `volcano_gaussian` | reaction-specific | Hammer and Norskov 1995 |
+| $\lvert U_L - U_{eq}\rvert$ (NRR) | Theoretical | `lower_is_better_linear` | $[0.0, 1.5]$ V | Skúlason et al. 2012 |
+| $\varepsilon_d$ | Theoretical | `volcano_gaussian` | reaction-specific | Hammer and Nørskov 1995 |
 | GCN | Theoretical | `volcano_gaussian` | site-specific | Calle-Vallejo et al. 2015 |
 | $j_0$ | Experimental | `higher_is_better_log` | $[10^{-12}, 10^{-1}]$ A/cm$^2$ | - |
 | TOF | Experimental | `higher_is_better_log` | $[10^{-3}, 10^{3}]$ s$^{-1}$ | - |

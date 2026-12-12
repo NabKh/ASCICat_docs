@@ -4,7 +4,8 @@ Run many screens from one specification, and pick a diverse shortlist for a
 synthesis queue. {py:class}`~ascicat.batch.BatchRunner` executes a list of jobs
 described by {py:class}`~ascicat.batch.BatchConfig`;
 {py:func}`~ascicat.select.select_batch` chooses a top-$k$ that balances score
-against composition diversity.
+against diversity, measured by default in the space of the three pillar scores
+(any feature columns can be passed instead).
 
 ```{eval-rst}
 .. autosummary::

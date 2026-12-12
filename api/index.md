@@ -1,8 +1,8 @@
 # API reference
 
-The public API is what `from ascicat import ...` exposes. It falls into six
-groups, summarised below; each links to a page with full signatures and
-parameter descriptions.
+The public API is what `from ascicat import ...` exposes, plus the
+`ascicat.prices` subpackage. It falls into seven groups, summarised below; each
+links to a page with full signatures and parameter descriptions.
 
 ```{toctree}
 :hidden:
@@ -13,6 +13,7 @@ calculator
 sensitivity
 analyze
 batch
+prices
 helpers
 ```
 
@@ -36,10 +37,17 @@ config round-trips losslessly through YAML. → [Details](spec.md)
 Functions that map a raw descriptor value to a score in $[0, 1]$, and the
 registry that resolves them by name. → [Details](scoring.md)
 
+Scoring functions are registered in `ascicat.scoring_registry.ScoringRegistry`
+and fetched by name, e.g. `ScoringRegistry.get("volcano_linear")`.
+
 ```{eval-rst}
 .. autosummary::
 
-   ascicat.scoring_registry.ScoringRegistry
+   ascicat.scoring_registry.volcano_linear
+   ascicat.scoring_registry.lower_is_better_log
+   ascicat.scoring_registry.pourbaix_step
+   ascicat.scoring_registry.binned
+   ascicat.scoring_registry.binary_guard
 ```
 
 ## Calculation
@@ -47,11 +55,16 @@ registry that resolves them by name. → [Details](scoring.md)
 The engine that scores descriptors, aggregates pillars, applies guards, and
 returns a ranked table. → [Details](calculator.md)
 
+Pillar aggregation rules are registered in `ascicat.aggregator.PillarAggregator`.
+
 ```{eval-rst}
 .. autosummary::
 
    ascicat.calculator.ASCICalculator
-   ascicat.aggregator.PillarAggregator
+   ascicat.aggregator.weighted_sum
+   ascicat.aggregator.geometric_mean
+   ascicat.aggregator.min_worst
+   ascicat.aggregator.tchebycheff
 ```
 
 ## Uncertainty
@@ -93,6 +106,20 @@ synthesis queue. → [Details](batch.md)
    ascicat.batch.BatchConfig
    ascicat.batch.run_batch
    ascicat.select.select_batch
+```
+
+## Prices and supply risk
+
+Bundled element prices, HHI and critical-mineral tables, composition-level
+aggregation, and dataframe enrichment. → [Details](prices.md)
+
+```{eval-rst}
+.. autosummary::
+
+   ascicat.prices.prices.enrich_dataframe
+   ascicat.prices.composition.composition_price
+   ascicat.prices.composition.composition_hhi
+   ascicat.prices.composition.composition_critical
 ```
 
 ## Helpers

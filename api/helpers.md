@@ -27,7 +27,9 @@ synthesizability.
 
 ## Legacy config adapter
 
-Upgrade a pre-1.0 config dictionary to the current schema.
+Wrap a legacy single-descriptor config object (read through its attributes,
+so any object with the expected attribute names works; a plain dictionary does
+not) into a current `ReactionConfig`.
 
 ```{eval-rst}
 .. autofunction:: ascicat.legacy.upgrade_legacy_config

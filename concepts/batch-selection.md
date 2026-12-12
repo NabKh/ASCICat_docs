@@ -23,17 +23,23 @@ The single knob $\lambda$ (`diversity_weight`) sets the balance: $\lambda = 0$ r
 ## Usage
 
 ```python
-from ascicat import ASCICalculator, get_default_config, select_batch
+import pandas as pd
+import yaml
+from ascicat import ASCICalculator, ReactionConfig, select_batch
 
-ranked = ASCICalculator(get_default_config("HER")).rank(df)
+with open("case_studies/cs1_her_surface_energy/cs1_her_gamma.yaml") as f:
+    cfg = ReactionConfig.from_dict(yaml.safe_load(f))
+df = pd.read_csv("case_studies/cs1_her_surface_energy/data/her_dataset.csv")
+
+ranked = ASCICalculator(cfg).rank(df)
 batch = select_batch(ranked, n_select=5, diversity_weight=0.5)
-batch[["name", "ASCI_score", "batch_order"]]
+batch[["symbol", "slab_millers", "ASCI_score", "batch_order"]]
 ```
 
 The returned frame is the selected rows in pick order, with a `batch_order` column (1..k) and all original columns preserved.
 
 :::{tip} Diversity in a chosen space
-Pass `feature_cols` to measure diversity in a space other than the pillar scores — for example raw descriptors (`feature_cols=("dG_H", "surface_energy")`) when the goal is structural rather than trade-off diversity.
+Pass `feature_cols` to measure diversity in a space other than the pillar scores, for example raw descriptors (`feature_cols=("DFT_ads_E", "surface_energy")` for CS1) when the goal is descriptor rather than trade-off diversity. Features are z-scored over the pool by default (`standardize=True`).
 :::
 
 :::{note} Pairs naturally with selection probability

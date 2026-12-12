@@ -1,6 +1,17 @@
 # Multi-objective analysis
 
-The composite score collapses the three pillars to one number for ranking. The trade-off behind that number is itself worth inspecting, and `ResultsAnalyzer` (with a few module-level helpers) provides the standard multi-objective tools for doing so.
+The composite score collapses the three pillars to one number for ranking. The trade-off behind that number is itself worth inspecting, and `ResultsAnalyzer` (with a few module-level helpers) provides the standard multi-objective tools for doing so. The examples below use the CS1 case study:
+
+```python
+import pandas as pd
+import yaml
+from ascicat import ASCICalculator, ReactionConfig
+
+with open("case_studies/cs1_her_surface_energy/cs1_her_gamma.yaml") as f:
+    cfg = ReactionConfig.from_dict(yaml.safe_load(f))
+df = pd.read_csv("case_studies/cs1_her_surface_energy/data/her_dataset.csv")
+ranked = ASCICalculator(cfg).rank(df)
+```
 
 ## Pareto front
 
@@ -32,7 +43,7 @@ d = crowding_distance(front[["S_activity", "S_stability", "S_cost"]].to_numpy())
 
 ## Data-driven weights
 
-The pillar weights $(w_A, w_S, w_C)$ are a deliberate scientific choice. As a *cross-check*, ASCICat can also derive weights from the candidate set itself — entropy weighting (by each pillar's dispersion) and CRITIC (dispersion plus decorrelation from the other pillars):
+The pillar weights $(w_A, w_S, w_C)$ are a deliberate scientific choice. As a *cross-check*, ASCICat can also derive weights from the candidate set itself: entropy weighting (by each pillar's dispersion) and CRITIC (Diakoulaki et al. 1995; dispersion plus decorrelation from the other pillars). Both work on min-max normalised columns; for `entropy_weights` this is the default `normalize=True` (pass `normalize=False` for the ASCICat 1.0 behaviour on raw values):
 
 ```python
 w = ResultsAnalyzer(ranked, cfg).data_driven_weights(method="entropy")  # or "critic"

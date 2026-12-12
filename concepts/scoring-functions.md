@@ -16,7 +16,7 @@ Triangular volcano centred at $x^*$ with half-width $\sigma$. Score drops linear
 
 **Parameters**: `x_star` (optimal value), `sigma` (tolerance width).
 
-**Typical use**: ΔG_H for HER ($x^* = 0.0$ eV, $\sigma = 0.15$ eV per Norskov 2005), ΔG_O-ΔG_OH for OER ($x^* = 1.6$ eV, $\sigma = 0.4$ eV per Man 2011).
+**Typical use**: ΔG_H for HER ($x^* = 0.0$ eV, Nørskov 2005; $\sigma = 0.15$ eV is a design choice), ΔG_O-ΔG_OH for OER ($x^* = 1.6$ eV, $\sigma = 0.4$ eV, after Man 2011).
 
 ### `volcano_gaussian`
 
@@ -60,7 +60,7 @@ Log-scale version for descriptors spanning orders of magnitude.
 
 **Parameters**: `x_min`, `x_max`.
 
-**Typical use**: material cost in \$/kg ($x_{\min} = 0.5$, $x_{\max} = 200{,}000$), where Fe costs \$0.5/kg and Ir costs \$160,000/kg.
+**Typical use**: material cost in \$/kg ($x_{\min} = 0.5$, $x_{\max} = 200{,}000$ by default), where Fe costs \$0.5/kg and Ir about \$154,000/kg in the bundled price table.
 
 ### `higher_is_better_linear`
 
@@ -86,7 +86,7 @@ $$
 
 Soft step function for Pourbaix decomposition energy. Materials with $\Delta G_{\text{pbx}} \leq 0$ (thermodynamically stable) score 1. Metastable materials ($\Delta G_{\text{pbx}} > 0$) decay exponentially with characteristic scale $\tau$.
 
-**Parameters**: `tau` (default 0.05 eV/atom, following the Singh 2017 convention that absorbs DFT exchange-correlation error and kinetic passivation effects).
+**Parameters**: `tau` (required; the built-in configs use 0.05 eV/atom). The exponential soft step and the value of $\tau$ are ASCICat design choices, not a literature convention: they soften the cliff at $\Delta G_{\text{pbx}} = 0$, where DFT error and kinetic passivation make the sign uncertain. Report $\tau$ with any result.
 
 **References**: Persson et al. *Phys. Rev. B* 85, 235438 (2012); Singh et al. *Chem. Mater.* 29, 10159 (2017).
 
@@ -98,40 +98,43 @@ $$
 S(x) = \frac{1}{1 + e^{\pm(x - x_0)/k}}
 $$
 
-Logistic sigmoid centred at $x_0$ with steepness $k$. Sign depends on direction: negative exponent for `lower_better`, positive for `higher_better`. Uses `scipy.special.expit` for numerical stability.
+Logistic sigmoid centred at $x_0$ ($S = 0.5$ at $x = x_0$) with width $k > 0$ (smaller $k$ is a sharper transition). For `direction: lower_better` (the default) $S = 1/(1 + e^{+(x - x_0)/k})$, which falls with $x$; for `higher_better` $S = 1/(1 + e^{-(x - x_0)/k})$, which rises with $x$. Uses `scipy.special.expit` for numerical stability.
 
-**Parameters**: `x0` (midpoint), `k` (steepness), `direction`.
+**Parameters**: `x0` (midpoint), `k` (width), `direction`.
 
 **Typical use**: onset potential, Faradaic efficiency thresholds.
 
 ### `binned`
 
-Piecewise-constant scoring from user-defined bins:
+Piecewise-constant scoring from user-defined `(upper_bound, score)` bins, sorted by strictly increasing upper bound. A value gets the score of the first bin whose upper bound is at least the value; values above every bound get `default` (0.0 if not given):
 
 ```yaml
 params:
   bins:
     - [1500, 1.0]    # HHI <= 1500 -> score 1.0
     - [2500, 0.5]    # 1500 < HHI <= 2500 -> score 0.5
-    - [10000, 0.0]   # HHI > 2500 -> score 0.0
+  default: 0.0       # HHI > 2500 -> score 0.0
 ```
 
-**Typical use**: Herfindahl-Hirschman Index (HHI) for supply-chain concentration, following standard DOJ/USGS tier thresholds.
+**Typical use**: Herfindahl-Hirschman Index (HHI) for supply-chain concentration, with the tier thresholds of the 2010 U.S. DOJ/FTC Horizontal Merger Guidelines (the tier scores are a design choice).
 
 ### `binary_guard`
 
-Pass/fail predicate that multiplies the pillar score:
+Pass/fail predicate, normally used as a guard that multiplies the pillar score. The column it reads is the descriptor's `name`; `predicate` is one of `>=`, `>`, `<=`, `<`, `==`, `!=`, compared with `threshold`. Rows that satisfy the predicate score `passes_score` (default 1.0), the others `fails_score` (default 0.0):
 
 ```yaml
-params:
-  column: is_us_critical_2025
-  operator: "=="
-  threshold: false
-  passes_score: 1.0
-  fails_score: 0.0
+guards:
+  - name: is_us_critical_2025   # 1 if the material contains a critical mineral, else 0
+    units: binary
+    scoring: binary_guard
+    params:
+      predicate: "=="
+      threshold: 0
+      passes_score: 1.0
+      fails_score: 0.0
 ```
 
-**Typical use**: exclude catalysts containing US 2025 or EU CRM 2023 critical minerals, enforce HER-suppression condition for NRR ($\Delta G_H - \Delta G_{N_2H} \geq 0$).
+**Typical use**: exclude or penalise catalysts containing US 2025 or EU critical minerals, enforce the HER-suppression condition for NRR ($\Delta G_H - \Delta G_{N_2H} \geq 0$). The built-in guards are soft (`fails_score` 0.7 for OER acid, 0.8 for ORR, 0.2 for the NRR guard).
 
 ### `inverse_linear`
 

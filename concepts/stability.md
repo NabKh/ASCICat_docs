@@ -12,9 +12,9 @@ $$
 \gamma = \frac{E_{\text{slab}} - n \cdot E_{\text{bulk}}}{2A}
 $$
 
-where $E_{\text{slab}}$ is the DFT total energy of the slab, $E_{\text{bulk}}$ the bulk energy per atom, $n$ the number of atoms, and $A$ the surface area. Lower $\gamma$ generally indicates a more stable surface under vacuum or inert conditions.
+where $E_{\text{slab}}$ is the DFT total energy of the slab, $E_{\text{bulk}}$ the bulk energy per atom, $n$ the number of atoms, and $A$ the surface area. A lower $\gamma$ means a smaller penalty for exposing that facet (a lower tendency to reconstruct or facet). It is a proxy: it does not measure bond strength, dissolution or oxidation under the operating potential.
 
-**Scoring**: `inverse_linear` or `lower_is_better_linear` on $[0.1, 5.0]$ J/m2 (Tran et al. *Sci. Data* 2016 range covering metals and oxides).
+**Scoring**: `inverse_linear` or `lower_is_better_linear` on $[0.1, 5.0]$ J/m2. The window is a design choice that spans the values reported by Tran et al. (*Sci. Data* 2016).
 
 :::{warning} Limitation
 Surface energy does not capture electrochemical dissolution, adsorbate-induced reconstruction, or pH/potential-dependent stability. For operando-relevant stability, use Pourbaix-based descriptors.
@@ -25,8 +25,7 @@ Surface energy does not capture electrochemical dissolution, adsorbate-induced r
 The thermodynamic driving force for a material to decompose under electrochemical conditions at a given (U, pH). Computed from Materials Project Pourbaix diagrams (Persson et al. *Phys. Rev. B* 2012):
 
 - $\Delta G_{\text{pbx}} \leq 0$: thermodynamically stable at the operating point.
-- $0 < \Delta G_{\text{pbx}} \leq 0.5$ eV/atom: metastable; may survive if kinetically passivated.
-- $\Delta G_{\text{pbx}} > 0.5$ eV/atom: likely unstable under operando conditions.
+- $\Delta G_{\text{pbx}} > 0$: metastable or unstable; small positive values may survive through kinetic passivation (Singh et al. 2017). Tran et al. (2024), for example, call oxides with $E_{\text{PBX}} \leq 0.5$ eV/atom bulk-stable (case study CS4).
 
 ASCICat scores this with `pourbaix_step`:
 
@@ -34,13 +33,14 @@ $$
 S = \exp\!\Bigl(-\frac{\max(0,\; \Delta G_{\text{pbx}})}{\tau}\Bigr)
 $$
 
-The soft step with $\tau = 0.05$ eV/atom (Singh et al. *Chem. Mater.* 2017) avoids a hard binary cut-off and absorbs typical DFT exchange-correlation errors (~50 meV/atom).
+The exponential soft step and its default $\tau = 0.05$ eV/atom are ASCICat design choices, not a literature convention: they avoid a hard binary cut-off at $\Delta G_{\text{pbx}} = 0$, where DFT error makes the sign uncertain. Report $\tau$ with any result.
 
 :::{tip} Multi-condition stability
-For HER, the cathode operates at $U \in [-0.5, 0]$ V vs RHE. Use `min_worst` aggregation to evaluate Pourbaix stability at multiple operating points and take the worst case:
+A cathode does not sit at a single potential. Use `min_worst` aggregation to evaluate Pourbaix stability at several operating points and take the worst case. Case study CS2 does this for HER at two points, 0 V and $-0.5$ V vs RHE at pH 0:
 
 ```yaml
 stability:
+  name: stability
   descriptors:
     - name: decomp_pH0_V0
       scoring: pourbaix_step
@@ -49,6 +49,7 @@ stability:
       scoring: pourbaix_step
       params: {tau: 0.05}
   aggregator: min_worst
+  aggregator_weights: [0.5, 0.5]
 ```
 :::
 
@@ -60,7 +61,7 @@ $$
 E_{\text{hull}} = E_{\text{formation}} - E_{\text{hull boundary}}
 $$
 
-**Scoring**: `lower_is_better_linear` on $[0.0, 0.5]$ eV/atom is typical. Materials above 0.5 eV/atom are rarely synthesisable.
+**Scoring**: `lower_is_better_linear`. The builder `synthesizability_descriptor(..., kind="e_hull")` (see below) scores it on $[0, 0.1]$ eV/atom by default, the empirical metastability scale below which most observed inorganic polymorphs fall (Sun et al. 2016).
 
 ### Vacancy formation energy ($E_{\text{vac}}$)
 
@@ -78,7 +79,7 @@ where $\mu_{\text{atom}}$ is the chemical potential of the removed species in so
 
 ### Cherevko S-number
 
-The S-number is the number of desired product molecules (e.g. O2 for OER) evolved per metal atom dissolved, measured operando by ICP-MS coupled to an electrochemical flow cell (Cherevko et al. *Nat. Catal.* 2018):
+The S-number is the number of desired product molecules (e.g. O2 for OER) evolved per metal atom dissolved, measured operando by ICP-MS coupled to an electrochemical flow cell (Geiger et al. *Nat. Catal.* 2018; Cherevko et al. *Catal. Today* 2016):
 
 $$
 S = \frac{n_{\text{O}_2}}{n_{\text{M,dissolved}}}
@@ -86,17 +87,11 @@ $$
 
 This directly quantifies the trade-off between activity and dissolution under realistic conditions.
 
-| Material | S-number | Interpretation |
-|----------|---------|---------------|
-| Polycrystalline Ir | ~$10^5$ | Benchmark OER catalyst |
-| Thermally grown IrO2 | ~$10^7$ | Highly stable |
-| RuO2 | ~$10^3$ | Rapid dissolution |
-| Sputtered Ir | ~$10^4$ | Moderate stability |
-
-**Scoring**: `higher_is_better_log` on $[10^3, 10^7]$.
+**Scoring**: `higher_is_better_log` on $[10^3, 10^7]$, the default of the built-in OER-acid config. The window brackets the published spectrum: most catalysts in acidic OER have S-numbers below $10^4$, while benchmark IrO2 reaches about $10^6$ to $10^7$.
 
 ```yaml
 stability:
+  name: stability
   descriptors:
     - name: S_number
       scoring: higher_is_better_log
@@ -159,6 +154,7 @@ Combine Pourbaix stability (thermodynamic) with S-number (kinetic/operando) usin
 
 ```yaml
 stability:
+  name: stability
   descriptors:
     - name: E_PBX
       scoring: pourbaix_step
@@ -175,11 +171,11 @@ stability:
 
 | Descriptor | Type | Scoring function | Typical range | Key reference |
 |-----------|------|-----------------|---------------|--------------|
-| $\gamma$ | Theoretical | `inverse_linear` | $[0.1, 5.0]$ J/m2 | Tran et al. 2016 |
-| $\Delta G_{\text{pbx}}$ | Theoretical | `pourbaix_step` | $\tau = 0.05$ eV/atom | Singh et al. 2017 |
-| $E_{\text{hull}}$ | Theoretical | `lower_is_better_linear` | $[0.0, 0.5]$ eV/atom | Materials Project |
+| $\gamma$ | Theoretical | `inverse_linear` | $[0.1, 5.0]$ J/m2 (design choice) | Tran et al. 2016 |
+| $\Delta G_{\text{pbx}}$ | Theoretical | `pourbaix_step` | $\tau = 0.05$ eV/atom (design choice) | Persson et al. 2012; Singh et al. 2017 |
+| $E_{\text{hull}}$ | Theoretical | `lower_is_better_linear` | $[0, 0.1]$ eV/atom | Sun et al. 2016 |
 | $E_{\text{vac}}$ | Theoretical | `higher_is_better_linear` | dataset-specific | - |
-| S-number | Experimental | `higher_is_better_log` | $[10^3, 10^7]$ | Cherevko et al. 2018 |
+| S-number | Experimental | `higher_is_better_log` | $[10^3, 10^7]$ | Geiger et al. 2018 |
 | Degradation rate | Experimental | `lower_is_better_log` | dataset-specific | Spori et al. 2017 |
 | AST cycles | Experimental | `higher_is_better_log` | $[10^2, 10^5]$ | DOE protocol |
 | ECSA retention | Experimental | `higher_is_better_linear` | $[0, 1]$ | - |

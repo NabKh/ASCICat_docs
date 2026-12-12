@@ -44,12 +44,18 @@ $$
 
 ```python
 from ascicat import oxygen_chemical_potential_from_water
+from ascicat.corrections import DG_FORMATION_H2O_GAS_EV
 
-mu_O = oxygen_chemical_potential_from_water(g_h2o=..., g_h2=...)
+# Pass your own free energies of H2O and H2 (eV, same DFT setup). With both
+# set to zero the result is mu_O relative to the H2O - H2 reference, -Delta G_f:
+mu_O = oxygen_chemical_potential_from_water(g_h2o=0.0, g_h2=0.0)              # 2.4578 eV
+mu_O_gas = oxygen_chemical_potential_from_water(
+    g_h2o=0.0, g_h2=0.0, dg_formation_h2o=DG_FORMATION_H2O_GAS_EV)           # 2.3694 eV
 ```
 
-The default $\Delta G_f$ is liquid water ($-2.4583$ eV); pass
-`DG_FORMATION_H2O_GAS_EV` for a gas-phase reference.
+The default $\Delta G_f$ is that of liquid water at 298.15 K, $-2.4578$ eV
+($-237.14$ kJ/mol); pass `dg_formation_h2o=DG_FORMATION_H2O_GAS_EV`
+($-2.3694$ eV) for a gas-phase reference.
 
 :::{warning} Match the apex to the correction
 A volcano apex is only meaningful relative to the energy convention it was

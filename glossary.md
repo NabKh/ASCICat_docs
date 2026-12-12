@@ -48,7 +48,7 @@ $E_{\text{hull}}$
 :   Energy above the convex hull (eV/atom). A measure of thermodynamic stability relative to competing phases. Zero means the material is on the hull (ground state).
 
 S-number
-:   Stability number. Moles of product (e.g. $\ce{O2}$) per mole of dissolved catalyst. Higher is more stable. $\ce{IrO2}$ (rutile): ${\sim}10^{5}$; $\ce{RuO2}$: ${\sim}10^{3}$.
+:   Stability number. Moles of product (e.g. $\ce{O2}$) per mole of dissolved catalyst (Geiger et al. 2018). Higher is more stable. The built-in OER-acid config scores it on a log scale over $[10^3, 10^7]$.
 
 ## Experimental quantities
 
@@ -70,10 +70,10 @@ FE
 ## Cost and supply
 
 HHI
-:   Herfindahl-Hirschman Index. Market concentration metric computed from country production shares: $\text{HHI} = \sum_i s_i^2$ where $s_i$ is the fractional share of country $i$. Range 0 to 1; above ~0.25 indicates high concentration.
+:   Herfindahl-Hirschman Index. Market concentration metric computed from country production shares: $\text{HHI} = \sum_i s_i^2$ where $s_i$ is the share of country $i$ in percent. Range 0 to 10,000; the 2010 U.S. DOJ/FTC tiers used by ASCICat call values below 1500 unconcentrated, 1500 to 2500 moderately concentrated and above 2500 highly concentrated.
 
 CRM
-:   Critical Raw Material. Designation from regulatory bodies (EU CRM 2023 list, US 2025 final list) indicating supply-chain vulnerability.
+:   Critical Raw Material. Designation from regulatory bodies (the EU list in Regulation (EU) 2024/1252, the US 2025 Final List of Critical Minerals) indicating supply-chain vulnerability.
 
 PGM
 :   Platinum Group Metal. Ir, Ru, Pt, Pd, Rh, Os. Scarce and expensive; a key driver of the cost pillar.
@@ -93,6 +93,9 @@ DFT
 
 BEEF-vdW
 :   Bayesian Error Estimation Functional with van der Waals corrections. Exchange-correlation functional that provides an ensemble of energies for uncertainty quantification.
+
+RPBE
+:   Revised Perdew-Burke-Ernzerhof GGA functional. The functional of the HER data of case studies CS1 and CS2 and of the OCx24 data of CS3.
 
 GCN
 :   Generalised Coordination Number. Geometric descriptor that weights each neighbour by its own coordination, capturing the local environment of an active site.
