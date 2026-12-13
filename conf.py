@@ -128,3 +128,6 @@ html_theme_options = {
     # Sidebar header colour (RTD default is #2980B9; indigo to match ASCICat)
     "style_nav_header_background": "#3949ab",
 }
+
+# PDF build: XeLaTeX handles the Greek letters and math symbols written in the text.
+latex_engine = "xelatex"
