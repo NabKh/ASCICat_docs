@@ -97,7 +97,7 @@ Spec, calculator, scoring functions, sensitivity analyzer.
 
 ---
 
-## Built-in reactions
+## Default reaction configurations
 
 ASCICat ships a default configuration for five reactions across ten pathways, so a screen runs without hand-tuning. The **default** activity descriptor for each is listed below, with the literature cited by its descriptors. Several scoring parameters are ASCICat design choices guided by that literature; each descriptor's `description` and `references` fields say which (inspect them with `ascicat info` or `cfg.activity.descriptors[0].references`).
 
