@@ -46,7 +46,7 @@ Three CO2RR pathways ranked on the OCx24 computed table. The pathways share the 
 
 | Pathway | Intermediate | Apex $x^*$ (eV) | Apex source | Top 1 | ASCI |
 |---------|--------------|-----------------|-------------|-------|------|
-| CO (2e⁻) | \*CO | $-0.67$ | CO-evolution optimum of Liu et al. (2017), as used by Tran and Ulissi (2018) and OCx24 | CdCu | 0.910 |
+| CO (2e⁻) | \*CO | $-0.67$ | Optimum of the CO-reduction volcano of Liu et al. (2017), converted to RPBE electronic energy by Tran and Ulissi (2018) and used by OCx24 to select C2+ candidates; a proxy for CO as the product | CdCu | 0.910 |
 | CH₄ (8e⁻) | \*CHO | $-0.22$ | Median over the nine facets of fcc Cu (mp-30) in OCx24 (design rule) | CuZn | 0.903 |
 | C₂ (12e⁻) | \*COCOH | $-0.42$ | Median over the nine facets of fcc Cu (mp-30) in OCx24 (design rule) | CdCu | 0.911 |
 
