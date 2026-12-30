@@ -6,7 +6,7 @@ Four case studies demonstrate ASCICat on published datasets across different rea
 
 **Reaction**: HER | **Candidates**: 361 bimetallic surfaces | **Source**: Oguz et al., *ACS Catal.* **15**, 19461 (2025)
 
-Three-pillar ranking of the surfaces of Oguz et al. (2025). The data are VASP RPBE results from the AdsorbML pipeline with EquiformerV2 and DFT validation, covering bimetallics of 14 elements (Co, Cu, Fe, Ir, Mn, Mo, Nb, Ni, Pt, Ru, Sb, Sn, Ta, Ti); the set contains no pure Pt.
+Three-pillar ranking of the surfaces of Oguz et al. (2025). $\Delta E_H$ comes from full DFT relaxations (VASP, RPBE) of the surfaces whose single-point energy after an EquiformerV2 relaxation lay within −0.40 to −0.10 eV, so the set is preselected for activity; it covers bimetallics of 14 elements (Co, Cu, Fe, Ir, Mn, Mo, Nb, Ni, Pt, Ru, Sb, Sn, Ta, Ti); the set contains no pure Pt.
 
 - **Activity**: electronic adsorption energy $\Delta E_H$ (`DFT_ads_E`), linear volcano with $x^* = -0.27$ eV and $\sigma = 0.15$ eV. With the +0.24 eV correction of Nørskov et al. (2005) the apex corresponds to $\Delta G_H \approx -0.03$ eV, as adopted by Tran and Ulissi (2018) and Oguz et al. (2025); $\sigma$ is half the width of the Oguz et al. HER window (−0.40 to −0.10 eV).
 - **Stability**: surface energy $\gamma$, inverse linear on $[0.1, 5.0]$ J/m² (design choice).
@@ -26,17 +26,17 @@ The four candidates highlighted by Oguz et al. reach best ranks 1 (Fe₂Sb₄), 
 
 **Reaction**: HER | **Candidates**: 361 (same as CS1) | **Source**: Oguz et al. (2025) for activity and cost; Pourbaix decomposition energies computed for this work from Materials Project entries
 
-The same surfaces, activity and cost as CS1; only the stability descriptor changes, from surface energy to bulk Pourbaix decomposition energy. The Pourbaix values were computed with pymatgen's `PourbaixDiagram` (method of Persson et al. 2012 and Singh et al. 2017) and are not part of the Oguz et al. dataset. Stability is evaluated at two points, $U = 0$ V and $U = -0.5$ V vs RHE at pH 0 (`decomp_pH0_V0`, `decomp_pH0_Vneg05`), each with the soft step $\exp(-\max(0, \Delta G_{\text{pbx}})/\tau)$, $\tau = 0.05$ eV/atom (design choices), and combined with `min_worst`: a surface is stable only if its bulk phase survives both potentials.
+The same surfaces, activity and cost as CS1; only the stability descriptor changes, from surface energy to bulk Pourbaix decomposition energy. The Pourbaix values were computed with pymatgen's `PourbaixDiagram` (method of Persson et al. 2012 and Singh et al. 2017) from Materials Project database release v2026.09.28 (pymatgen 2026.5.4, mp-api 0.46.4) and are not part of the Oguz et al. dataset. Stability is evaluated at two points, $U = 0$ V and $U = -0.5$ V vs RHE at pH 0 (`decomp_pH0_V0`, `decomp_pH0_Vneg05`), each with the soft step $\exp(-\max(0, \Delta G_{\text{pbx}})/\tau)$, $\tau = 0.05$ eV/atom (design choices), and combined with `min_worst`: a surface is stable only if its bulk phase survives both potentials. For all 114 bulk phases the decomposition energy at 0 V is at least that at −0.5 V, so the 0 V point sets every stability score; ranked on −0.5 V alone, none of the Pt leaders stays in the top ten.
 
 | Rank | Hit (facet) | ASCI |
 |---|---|---|
-| 1 | Sb₄Ru₂ (100) | 0.738 |
-| 2 | Sb₄Ru₂ (210) | 0.737 |
-| 3 | Cu₃Pt (111) | 0.733 |
-| 4 | Sb₄Ru₂ (110) | 0.710 |
-| 5 | Sn₂Pt₂ (221) | 0.702 |
+| 1 | Cu₃Pt (111) | 0.733 |
+| 2 | Sn₂Pt₂ (221) | 0.702 |
+| 3 | Sb₂Pt₂ (210) | 0.696 |
+| 4 | Cu₃Pt (210) | 0.688 |
+| 5 | Cu₃Pt (221) | 0.682 |
 
-The PGM-free phases at the top of CS1 drop to best ranks 27 (Fe₂Sb₄), 25 (Cu₆Sb₂), 26 (Cu₆Sn₂) and 45 (Ni₂Sb₂): with Pourbaix stability, phases that survive acid at HER potentials rise even though their cost score is low. The ranking responds to the choice of stability descriptor; it is not a rescaling.
+The PGM-free phases at the top of CS1 drop to best ranks 22 (Fe₂Sb₄), 20 (Cu₆Sb₂), 21 (Cu₆Sn₂) and 38 (Ni₂Sb₂): with Pourbaix stability, phases that survive acid at HER potentials rise even though their cost score is low. The ranking responds to the choice of stability descriptor; it is not a rescaling.
 
 ## CS3: CO2RR, three pathways (reaction tunability)
 
@@ -46,7 +46,7 @@ Three CO2RR pathways ranked on the OCx24 computed table. The pathways share the 
 
 | Pathway | Intermediate | Apex $x^*$ (eV) | Apex source | Top 1 | ASCI |
 |---------|--------------|-----------------|-------------|-------|------|
-| CO (2e⁻) | \*CO | $-0.67$ | CO-evolution optimum of Liu et al. (2017), as used by Tran and Ulissi (2018) and OCx24 | CdCu | 0.910 |
+| CO (2e⁻) | \*CO | $-0.67$ | Optimum of the CO-reduction volcano of Liu et al. (2017), converted to RPBE electronic energy by Tran and Ulissi (2018) and used by OCx24 to select C2+ candidates; it describes the CO binding suited to the further reduction of CO, not the release of CO as a product | CdCu | 0.910 |
 | CH₄ (8e⁻) | \*CHO | $-0.22$ | Median over the nine facets of fcc Cu (mp-30) in OCx24 (design rule) | CuZn | 0.903 |
 | C₂ (12e⁻) | \*COCOH | $-0.42$ | Median over the nine facets of fcc Cu (mp-30) in OCx24 (design rule) | CdCu | 0.911 |
 

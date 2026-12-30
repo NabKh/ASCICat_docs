@@ -28,7 +28,7 @@ First release of ASCICat, accompanying the research article.
 - YAML round-trip on every `ReactionConfig`, so reaction defaults can
   ship alongside paper figures for full reproducibility.
 
-#### Built-in reaction defaults (10 reactions)
+#### Default reaction configurations (five reactions, ten pathways)
 - HER acid + alkaline (ΔG_H volcano around 0 eV).
 - OER acid + alkaline (ΔG_O−ΔG_OH × η_theo activity; Pourbaix +
   S-number stability for acid, Pourbaix stability for alkaline).

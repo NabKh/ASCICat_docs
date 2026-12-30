@@ -40,7 +40,7 @@ A volcano apex taken from a different energy convention (ΔE versus ΔG, another
 | CO2RR, C2 | $\Delta E_{\text{CO}}$ and step density, `geometric_mean` (0.6, 0.4) | $-0.6$ eV, 0.25 eV; step density on $[0, 0.5]$ | approximate starting values (design choices) |
 | NRR | $\lvert U_L - U_{eq}\rvert$ with an HER-suppression guard | `lower_is_better_linear` on $[0, 1.5]$ V; guard keeps 0.2 of the score | design choices; $U_{eq} = 0.092$ V vs RHE |
 
-The CO2RR built-in apexes have no single literature source on a defined energy scale: treat them as starting points and replace them with values that match your data. Case study CS3 does this for OCx24 electronic energies: $-0.67$ eV for \*CO (the CO-evolution optimum of Liu et al. 2017, as used by Tran and Ulissi 2018) and $-0.22$ / $-0.42$ eV for \*CHO / \*COCOH (median over the facets of fcc Cu, mp-30, in OCx24; a design rule). See [Case studies](../case-studies.md).
+The CO2RR built-in apexes have no single literature source on a defined energy scale: treat them as starting points and replace them with values that match your data. Case study CS3 does this for OCx24 electronic energies: $-0.67$ eV for \*CO (the optimum of the CO-reduction volcano of Liu et al. 2017, converted to RPBE electronic energy by Tran and Ulissi 2018; it describes CO binding for the further reduction of CO, not the release of CO) and $-0.22$ / $-0.42$ eV for \*CHO / \*COCOH (median over the facets of fcc Cu, mp-30, in OCx24; a design rule). See [Case studies](../case-studies.md).
 
 ### Theoretical overpotential and limiting potential
 
