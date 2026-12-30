@@ -4,7 +4,7 @@ ASCICat bundles three per-element data layers (prices, country production shares
 
 ## Material price
 
-Element prices are bundled as `ascicat/prices/element_prices_2026.yaml`, covering 54 elements relevant to electrocatalysis. Prices are in USD per kg of refined metal and follow the USGS Mineral Commodity Summaries 2025 (2024 estimates); the file records `snapshot_year: 2024`. Elements for which the Mineral Commodity Summaries give no metal price (for example Fe) carry indicative values, marked as such in the file.
+Element prices are bundled as `ascicat/prices/element_prices_2026.yaml`, covering 54 elements relevant to electrocatalysis. Prices are in USD per kg of refined metal and follow the USGS Mineral Commodity Summaries 2025 (2024 estimates); the file records `snapshot_year: 2024`. Elements for which the Mineral Commodity Summaries give no metal price (for example Fe, Mn, Nb, Ta and W, for which only an ore, oxide or concentrate price is quoted) carry indicative values, marked as such in the file.
 
 Representative values:
 
@@ -13,7 +13,7 @@ Representative values:
 | Fe | 0.5 (indicative value) |
 | Cu | 9.5 |
 | Ni | 17 |
-| Co | 33 |
+| Co | 26 |
 | Ag | 891 |
 | Pt | 30,540 |
 | Ir | 154,320 |
@@ -44,7 +44,7 @@ print(composition_price("Cu3Pt", get_price_table(), basis="atomic"))
 
 ## Supply-chain concentration (HHI)
 
-The Herfindahl-Hirschman Index measures how concentrated global production is among countries. ASCICat bundles country-level production shares for 29 elements (`country_shares_2026.yaml`) and computes HHI as:
+The Herfindahl-Hirschman Index measures how concentrated global production is among countries. ASCICat bundles country-level production shares for 37 elements (`country_shares_2026.yaml`); Tl has no USGS country table and therefore no HHI, and a material containing an element without shares gets an HHI of NaN and computes HHI as:
 
 $$
 \text{HHI} = \sum_i s_i^2
